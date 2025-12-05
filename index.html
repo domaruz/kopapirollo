@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8" />
+<title>Kő – Papír – Olló</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+    :root {
+        --bg: #eef2f7;
+        --text: #111827;
+        --card-bg: #ffffff;
+        --accent: #4f46e5;
+        --accent-soft: rgba(79, 70, 229, 0.1);
+        --danger: #dc2626;
+        --success: #16a34a;
+        --muted: #6b7280;
+        --shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+    }
+
+    body.dark {
+        --bg: #020617;
+        --text: #e5e7eb;
+        --card-bg: #020617;
+        --accent: #818cf8;
+        --accent-soft: rgba(129, 140, 248, 0.18);
+        --danger: #fb7185;
+        --success: #4ade80;
+        --muted: #9ca3af;
+        --shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: radial-gradient(circle at top, #c7d2fe 0, transparent 55%),
+                    radial-gradient(circle at bottom, #fecaca 0, transparent 60%),
+                    var(--bg);
+        color: var(--text);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 24px;
+    }
+
+    .app {
+        width: 100%;
+        max-width: 900px;
+        background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(248,250,252,0.96));
+        border-radius: 24px;
+        padding: 24px 22px 26px;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        backdrop-filter: blur(24px);
+    }
+
+    body.dark .app {
+        background: linear-gradient(145deg, rgba(15,23,42,0.96), rgba(15,23,42,0.98));
+        border-color: rgba(30, 64, 175, 0.65);
+    }
+
+    .app-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .app-title {
+        text-align: left;
+    }
+
+    .app-title h1 {
+        font-size: 1.9rem;
+        letter-spacing: 0.03em;
+    }
+
+    .app-title p {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        margin-bottom: 4px;
+    }
+
+    .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        background: rgba(15,23,42,0.02);
+        cursor: pointer;
+        font-size: 0.85rem;
+        color: var(--muted);
+        transition: background 0.2s, transform 0.15s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .theme-toggle span {
+        font-size: 1.05rem;
+    }
+
+    .theme-toggle:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+        background: rgba(148, 163, 184, 0.1);
+    }
+
+    .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    @media (max-width: 768px) {
+        .layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .arena-card,
+    .score-card {
+        background: var(--card-bg);
+        border-radius: 20px;
+        padding: 18px 16px 16px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .arena-card::before,
+    .score-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at top right, rgba(79, 70, 229, 0.09), transparent 60%);
+        opacity: 0.7;
+        pointer-events: none;
+    }
+
+    body.dark .arena-card,
+    body.dark .score-card {
+        border-color: rgba(30, 64, 175, 0.7);
+        background: radial-gradient(circle at top, rgba(15,23,42,0.9), rgba(15,23,42, 0.98));
+    }
+
+    .arena-header,
+    .score-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .arena-header h2,
+    .score-header h2 {
+        font-size: 1.02rem;
+    }
+
+    .arena-subtitle {
+        font-size: 0.82rem;
+        color: var(--muted);
+    }
+
+    .arena {
+        margin-top: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 12px 10px;
+        border-radius: 16px;
+        background: radial-gradient(circle at top, rgba(148, 163, 184, 0.14), transparent 60%);
+    }
+
+    body.dark .arena {
+        background: radial-gradient(circle at top, rgba(30,64,175,0.45), transparent 60%);
+    }
+
+    .icon-slot {
+        width: 130px;
+        height: 130px;
+        border-radius: 999px;
+        background: rgba(15,23,42,0.02);
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 60px;
+        position: relative;
+        overflow: hidden;
+        transform-origin: center;
+    }
+
+    body.dark .icon-slot {
+        background: rgba(15,23,42,0.9);
+        box-shadow: 0 16px 34px rgba(0,0,0,0.7);
+    }
+
+    .icon-label {
+        position: absolute;
+        bottom: 8px;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        background: rgba(15,23,42,0.85);
+        color: #e5e7eb;
+        padding: 3px 9px;
+        border-radius: 999px;
+        pointer-events: none;
+    }
+
+    body.dark .icon-label {
+        background: rgba(15,23,42,0.95);
+    }
+
+    .icon-label.player {
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .icon-label.computer {
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .vs {
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-align: center;
+    }
+
+    .vs span {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(15,23,42,0.03);
+        border: 1px dashed rgba(148,163,184,0.7);
+    }
+
+    body.dark .vs span {
+        background: rgba(15,23,42,0.7);
+    }
+
+    /* Animációk */
+    @keyframes clash-left {
+        0%   { transform: translateX(0); }
+        40%  { transform: translateX(30px); }
+        100% { transform: translateX(0); }
+    }
+
+    @keyframes clash-right {
+        0%   { transform: translateX(0); }
+        40%  { transform: translateX(-30px); }
+        100% { transform: translateX(0); }
+    }
+
+    @keyframes winner-pop {
+        0%   { transform: scale(1); filter: drop-shadow(0 0 0 rgba(22,163,74,0)); }
+        40%  { transform: scale(1.15); }
+        100% { transform: scale(1.05); filter: drop-shadow(0 0 20px rgba(22,163,74,0.7)); }
+    }
+
+    @keyframes loser-crush {
+        0%   { transform: scale(1); opacity: 1; }
+        40%  { transform: scale(0.6) translateY(4px); }
+        70%  { transform: scale(0.4) translateY(8px); opacity: 0.2; }
+        100% { transform: scale(0); opacity: 0; }
+    }
+
+    @keyframes draw-pulse {
+        0%   { transform: scale(1); }
+        35%  { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    .icon-slot.clash-left {
+        animation: clash-left 0.33s ease-in-out;
+    }
+
+    .icon-slot.clash-right {
+        animation: clash-right 0.33s ease-in-out;
+    }
+
+    .icon-slot.winner {
+        animation: winner-pop 0.4s ease-out forwards;
+    }
+
+    .icon-slot.loser {
+        animation: loser-crush 0.45s ease-in forwards;
+    }
+
+    .icon-slot.draw {
+        animation: draw-pulse 0.4s ease-out;
+    }
+
+    /* Eredmény & üzenet */
+    .result {
+        margin-top: 14px;
+        padding: 10px 12px 4px;
+        border-radius: 16px;
+        background: rgba(15,23,42,0.02);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.92rem;
+    }
+
+    .result-text-strong {
+        font-weight: 600;
+    }
+
+    .result-detail {
+        color: var(--muted);
+        font-size: 0.86rem;
+    }
+
+    .badge {
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .badge-win {
+        background: rgba(22, 163, 74, 0.12);
+        color: var(--success);
+        border: 1px solid rgba(22, 163, 74, 0.35);
+    }
+
+    .badge-lose {
+        background: rgba(220, 38, 38, 0.1);
+        color: var(--danger);
+        border: 1px solid rgba(220, 38, 38, 0.35);
+    }
+
+    .badge-draw {
+        background: rgba(148, 163, 184, 0.18);
+        color: var(--muted);
+        border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    /* Választó gombok */
+    .choices {
+        margin-top: 16px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .choice-btn {
+        flex: 1 1 110px;
+        min-width: 110px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 8px;
+        border-radius: 999px;
+        border: none;
+        background: #111827;
+        color: #f9fafb;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, background 0.15s;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.35);
+    }
+
+    body.dark .choice-btn {
+        background: #f9fafb;
+        color: #020617;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.7);
+    }
+
+    .choice-btn span.icon {
+        font-size: 1.2rem;
+    }
+
+    .choice-btn:hover {
+        transform: translateY(-1px) scale(1.02);
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.45);
+        background: #020617;
+    }
+
+    body.dark .choice-btn:hover {
+        background: #e5e7eb;
+    }
+
+    .choice-btn:active {
+        transform: translateY(0) scale(0.98);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.3);
+    }
+
+    /* Pontszámláló */
+    .score-body {
+        margin-top: 8px;
+    }
+
+    .score-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 2px;
+        font-size: 0.9rem;
+    }
+
+    .score-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+    }
+
+    .dot.win {
+        background: var(--success);
+    }
+
+    .dot.draw {
+        background: var(--muted);
+    }
+
+    .dot.lose {
+        background: var(--danger);
+    }
+
+    .score-count {
+        font-weight: 600;
+    }
+
+    .reset-btn {
+        margin-top: 10px;
+        width: 100%;
+        border-radius: 999px;
+        padding: 7px 0;
+        border: 1px dashed rgba(148,163,184,0.9);
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.82rem;
+        cursor: pointer;
+        transition: background 0.15s, transform 0.12s, box-shadow 0.15s;
+    }
+
+    .reset-btn:hover {
+        background: rgba(148,163,184,0.12);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
+    }
+
+    .small-note {
+        margin-top: 6px;
+        font-size: 0.78rem;
+        color: var(--muted);
+    }
+</style>
+</head>
+<body>
+<div class="app">
+    <header class="app-header">
+        <div class="app-title">
+            <div class="pill">
+                <span>🎮</span> Kő – Papír – Olló
+            </div>
+            <h1>Mini aréna</h1>
+            <p>Válassz egyet, csapj össze a géppel, nézd a statisztikát!</p>
+        </div>
+        <button id="theme-toggle" class="theme-toggle" type="button">
+            <span>🌞</span> Világos mód
+        </button>
+    </header>
+
+    <main class="layout">
+        <section class="arena-card">
+            <div class="arena-header">
+                <h2>Összecsapás</h2>
+                <span class="arena-subtitle">Te vs. Gép</span>
+            </div>
+
+            <div class="arena">
+                <div class="icon-slot" id="player-icon">
+                    <span>🤔</span>
+                    <div class="icon-label player">Te</div>
+                </div>
+
+                <div class="vs"><span>VS</span></div>
+
+                <div class="icon-slot" id="computer-icon">
+                    <span>💻</span>
+                    <div class="icon-label computer">Gép</div>
+                </div>
+            </div>
+
+            <div class="result" id="result-box">
+                <div>
+                    <div class="result-text-strong" id="result-text">Válassz egyet a lenti ikonok közül!</div>
+                    <div class="result-detail" id="result-detail"></div>
+                </div>
+                <div id="result-badge" class="badge badge-draw">VÁRAKOZÁS</div>
+            </div>
+
+            <div class="choices">
+                <button class="choice-btn" data-choice="kő">
+                    <span class="icon">🪨</span>
+                    <span>Kő</span>
+                </button>
+                <button class="choice-btn" data-choice="papír">
+                    <span class="icon">📄</span>
+                    <span>Papír</span>
+                </button>
+                <button class="choice-btn" data-choice="olló">
+                    <span class="icon">✂️</span>
+                    <span>Olló</span>
+                </button>
+            </div>
+        </section>
+
+        <aside class="score-card">
+            <div class="score-header">
+                <h2>Eredmények</h2>
+            </div>
+            <div class="score-body">
+                <div class="score-row">
+                    <div class="score-label">
+                        <span class="dot win"></span>
+                        <span>Nyertél</span>
+                    </div>
+                    <div class="score-count" id="wins-count">0</div>
+                </div>
+                <div class="score-row">
+                    <div class="score-label">
+                        <span class="dot draw"></span>
+                        <span>Döntetlen</span>
+                    </div>
+                    <div class="score-count" id="draws-count">0</div>
+                </div>
+                <div class="score-row">
+                    <div class="score-label">
+                        <span class="dot lose"></span>
+                        <span>Vesztettél</span>
+                    </div>
+                    <div class="score-count" id="losses-count">0</div>
+                </div>
+
+                <button type="button" class="reset-btn" id="reset-btn">
+                    🔁 Számláló nullázása
+                </button>
+
+                <p class="small-note">
+                    Tipp: próbálj ki egy hosszabb sorozatot, hogy lásd, hogyan alakul a statisztika!
+                </p>
+            </div>
+        </aside>
+    </main>
+</div>
+
+<script>
+    const iconMap = {
+        "kő": "🪨",
+        "papír": "📄",
+        "olló": "✂️"
+    };
+
+    const resultText = document.getElementById("result-text");
+    const resultDetail = document.getElementById("result-detail");
+    const resultBadge = document.getElementById("result-badge");
+
+    const playerIconEl = document.getElementById("player-icon");
+    const computerIconEl = document.getElementById("computer-icon");
+
+    const winsEl = document.getElementById("wins-count");
+    const drawsEl = document.getElementById("draws-count");
+    const lossesEl = document.getElementById("losses-count");
+
+    const buttons = document.querySelectorAll(".choice-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const themeToggleBtn = document.getElementById("theme-toggle");
+
+    let wins = 0;
+    let draws = 0;
+    let losses = 0;
+
+    function getComputerChoice() {
+        const choices = ["kő", "papír", "olló"];
+        const index = Math.floor(Math.random() * choices.length);
+        return choices[index];
+    }
+
+    function determineResult(player, computer) {
+        if (player === computer) return "draw";
+        if (
+            (player === "kő" && computer === "olló") ||
+            (player === "papír" && computer === "kő") ||
+            (player === "olló" && computer === "papír")
+        ) {
+            return "win";
+        }
+        return "lose";
+    }
+
+    function updateScoreboard(result) {
+        if (result === "win") {
+            wins++;
+            winsEl.textContent = wins;
+        } else if (result === "lose") {
+            losses++;
+            lossesEl.textContent = losses;
+        } else {
+            draws++;
+            drawsEl.textContent = draws;
+        }
+    }
+
+    function setResultTexts(result, player, computer) {
+        const detail = `Te: ${player} (${iconMap[player]}) • Gép: ${computer} (${iconMap[computer]})`;
+
+        if (result === "win") {
+            resultText.textContent = "Nyertél! 🎉";
+            resultBadge.textContent = "GYŐZELEM";
+            resultBadge.className = "badge badge-win";
+        } else if (result === "lose") {
+            resultText.textContent = "Vesztettél… 😢";
+            resultBadge.textContent = "VERESÉG";
+            resultBadge.className = "badge badge-lose";
+        } else {
+            resultText.textContent = "Döntetlen. 🤝";
+            resultBadge.textContent = "DÖNTETLEN";
+            resultBadge.className = "badge badge-draw";
+        }
+
+        resultDetail.textContent = detail;
+    }
+
+    function resetIconClasses() {
+        playerIconEl.className = "icon-slot";
+        computerIconEl.className = "icon-slot";
+    }
+
+    function animateClash(result) {
+        resetIconClasses();
+
+        // első fázis: összecsapás
+        playerIconEl.classList.add("clash-left");
+        computerIconEl.classList.add("clash-right");
+
+        // második fázis: győztes / vesztes / döntetlen animáció
+        setTimeout(() => {
+            playerIconEl.classList.remove("clash-left");
+            computerIconEl.classList.remove("clash-right");
+
+            if (result === "win") {
+                playerIconEl.classList.add("winner");
+                computerIconEl.classList.add("loser");
+            } else if (result === "lose") {
+                playerIconEl.classList.add("loser");
+                computerIconEl.classList.add("winner");
+            } else {
+                playerIconEl.classList.add("draw");
+                computerIconEl.classList.add("draw");
+            }
+        }, 330); // kb. a clash animáció hossza
+    }
+
+    function playRound(playerChoice) {
+        const computerChoice = getComputerChoice();
+        const result = determineResult(playerChoice, computerChoice);
+
+        // ikonok frissítése
+        playerIconEl.querySelector("span").textContent = iconMap[playerChoice];
+        computerIconEl.querySelector("span").textContent = iconMap[computerChoice];
+
+        updateScoreboard(result);
+        setResultTexts(result, playerChoice, computerChoice);
+        animateClash(result);
+    }
+
+    buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const choice = btn.getAttribute("data-choice");
+            playRound(choice);
+        });
+    });
+
+    resetBtn.addEventListener("click", () => {
+        wins = 0;
+        draws = 0;
+        losses = 0;
+        winsEl.textContent = "0";
+        drawsEl.textContent = "0";
+        lossesEl.textContent = "0";
+    });
+
+    // Téma váltás (világos / sötét) + mentés localStorage-ba
+    function applyTheme(theme) {
+        if (theme === "dark") {
+            document.body.classList.add("dark");
+            themeToggleBtn.innerHTML = '<span>🌙</span> Sötét mód';
+        } else {
+            document.body.classList.remove("dark");
+            themeToggleBtn.innerHTML = '<span>🌞</span> Világos mód';
+        }
+    }
+
+    const savedTheme = localStorage.getItem("rps-theme");
+    if (savedTheme) {
+        applyTheme(savedTheme);
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+        const isDark = document.body.classList.toggle("dark");
+        const theme = isDark ? "dark" : "light";
+        localStorage.setItem("rps-theme", theme);
+        applyTheme(theme);
+    });
+</script>
+</body>
+</html>
